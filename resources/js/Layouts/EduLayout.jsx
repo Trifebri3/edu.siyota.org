@@ -1,16 +1,29 @@
 import React from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { BookOpen, Calendar, Compass, Home, Layers, LogIn, LogOut, User } from 'lucide-react';
+import {
+    Bell,
+    BookOpen,
+    Calendar,
+    ChevronRight,
+    Compass,
+    Home,
+    Layers,
+    Leaf,
+    LogIn,
+    LogOut,
+    Search,
+    User,
+} from 'lucide-react';
 
 const navItems = [
     { label: 'Beranda', href: '/', icon: Home },
     { label: 'Jelajahi', href: '/jelajahi', icon: Compass },
-    { label: 'Belajar', href: '/pembelajaran-saya', icon: BookOpen },
+    { label: 'Pembelajaran Saya', href: '/pembelajaran-saya', icon: BookOpen },
     { label: 'Agenda', href: '/agenda', icon: Calendar },
     { label: 'Profil', href: '/profil', icon: User },
 ];
 
-export default function EduLayout({ children }) {
+export default function EduLayout({ children, searchQuery = '', onSearchChange = null }) {
     const { props, url } = usePage();
     const user = props.auth?.user ?? null;
     const demoAuthEnabled = Boolean(props.demoAuthEnabled);
@@ -19,81 +32,106 @@ export default function EduLayout({ children }) {
     const isActive = (href) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href));
 
     return (
-        <div className="min-h-screen bg-[#F2F5F0] text-slate-900 pb-20 md:pb-0 md:flex">
-            {/* Desktop Sidebar (5 Main Menus + Studio for Admin/Facilitator) */}
-            <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80">
-                <div className="px-6 py-6 flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-[#144D29] text-white font-bold flex items-center justify-center text-lg">
-                        E
+        <div className="min-h-screen bg-[#F4F6F3] text-slate-900 pb-20 md:pb-0 md:flex font-sans">
+            {/* Deep Forest Green Sidebar with Botanical Silhouette */}
+            <aside className="hidden md:flex md:w-[252px] md:flex-col md:fixed md:inset-y-0 bg-[#0D381E] text-white overflow-hidden select-none">
+                {/* Decorative Botanical SVG Leaves */}
+                <svg
+                    viewBox="0 0 220 260"
+                    className="pointer-events-none absolute -bottom-6 -left-6 w-52 h-60 text-[#1D5E36]/45"
+                    fill="currentColor"
+                >
+                    <path d="M25 250 C25 180, 60 120, 125 90 C90 140, 80 190, 85 250 Z" />
+                    <path d="M90 250 C100 185, 145 145, 200 135 C155 170, 140 210, 145 250 Z" />
+                    <path d="M10 190 C30 145, 70 115, 105 110 C70 140, 50 170, 42 215 Z" opacity="0.6" />
+                </svg>
+
+                {/* Brand */}
+                <div className="relative z-10 px-6 pt-6 pb-5 flex items-center gap-2.5">
+                    <div className="h-9 w-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
+                        <Leaf className="w-5 h-5 text-emerald-300" />
                     </div>
                     <div>
-                        <p className="font-semibold text-slate-900 leading-tight">YOTA EDU</p>
-                        <p className="text-xs text-slate-500">Modular Learning Space</p>
+                        <p className="font-bold tracking-wide text-base leading-none">YOTA EDU</p>
+                        <p className="text-[11px] text-emerald-200/80 mt-0.5">Learning Platform</p>
                     </div>
                 </div>
 
-                <nav className="flex-1 px-3 space-y-1">
+                {/* 5 Main Learner Menus */}
+                <nav className="relative z-10 flex-1 px-3.5 space-y-1">
                     {navItems.map((item) => {
                         const Icon = item.icon;
+                        const active = isActive(item.href);
                         return (
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
-                                    isActive(item.href)
-                                        ? 'bg-[#144D29] text-white shadow-sm'
-                                        : 'text-slate-600 hover:bg-[#F2F5F0] hover:text-[#144D29]'
+                                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+                                    active
+                                        ? 'bg-[#1D6B3B] text-white shadow-sm'
+                                        : 'text-emerald-100/80 hover:bg-white/10 hover:text-white'
                                 }`}
                             >
-                                <Icon className="w-5 h-5" />
+                                <Icon className="w-[18px] h-[18px]" />
                                 <span>{item.label}</span>
                             </Link>
                         );
                     })}
 
                     {user?.can_access_studio && (
-                        <div className="pt-4 mt-4 border-t border-slate-100">
+                        <div className="pt-4 mt-4 border-t border-white/10">
+                            <p className="px-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300/70">
+                                Admin Edu
+                            </p>
                             <Link
                                 href="/studio"
-                                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
+                                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
                                     isActive('/studio')
-                                        ? 'bg-emerald-900 text-white'
-                                        : 'text-[#144D29] bg-[#F2F5F0] hover:bg-emerald-100'
+                                        ? 'bg-emerald-500 text-slate-950 font-semibold shadow-sm'
+                                        : 'text-emerald-100/85 hover:bg-white/10 hover:text-white'
                                 }`}
                             >
-                                <Layers className="w-5 h-5" />
-                                <span>Studio & Path Builder</span>
+                                <Layers className="w-[18px] h-[18px]" />
+                                <span>Studio &amp; Path Builder</span>
                             </Link>
                         </div>
                     )}
                 </nav>
 
-                <div className="p-4 border-t border-slate-100">
-                    {user ? (
-                        <div className="space-y-2.5">
-                            <div className="px-3 py-2 rounded-xl bg-[#F2F5F0]">
-                                <p className="text-sm font-semibold truncate">{user.full_name}</p>
-                                <p className="text-xs font-mono text-[#144D29]">{user.yota_id}</p>
-                            </div>
-                            <button
-                                onClick={() => router.post('/auth/logout')}
-                                className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100"
-                            >
-                                <LogOut className="w-4 h-4" /> Keluar
-                            </button>
+                {/* Bottom YOTA Ecosystem Card */}
+                <div className="relative z-10 p-4 space-y-2.5">
+                    <a
+                        href="https://hub.siyota.org"
+                        className="block rounded-2xl bg-[#134928]/90 hover:bg-[#195C33] border border-white/10 p-3.5 transition"
+                    >
+                        <p className="text-xs font-semibold text-white">YOTA Ecosystem</p>
+                        <div className="flex items-center justify-between gap-2 mt-1">
+                            <p className="text-[11px] text-emerald-200/80 leading-snug">
+                                Terhubung dengan Hub, Core, dan OS
+                            </p>
+                            <ChevronRight className="w-4 h-4 text-emerald-300 shrink-0" />
                         </div>
+                    </a>
+
+                    {user ? (
+                        <button
+                            onClick={() => router.post('/auth/logout')}
+                            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-medium text-emerald-200/80 hover:bg-white/10 hover:text-white transition"
+                        >
+                            <LogOut className="w-3.5 h-3.5" /> Keluar ({user.yota_id})
+                        </button>
                     ) : (
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <a
                                 href="/auth/login"
-                                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#144D29] text-white text-sm font-medium"
+                                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white text-[#0D381E] text-xs font-semibold hover:bg-emerald-50 transition"
                             >
-                                <LogIn className="w-4 h-4" /> Masuk / Daftar Google
+                                <LogIn className="w-3.5 h-3.5" /> Masuk / Daftar Google
                             </a>
                             {demoAuthEnabled && (
                                 <button
                                     onClick={() => router.post('/auth/demo-login')}
-                                    className="w-full py-2 rounded-xl border border-[#144D29]/30 text-[#144D29] text-xs font-medium"
+                                    className="w-full py-1.5 rounded-xl border border-white/20 text-emerald-100 text-[11px] font-medium hover:bg-white/10"
                                 >
                                     Masuk Demo Lokal
                                 </button>
@@ -103,35 +141,75 @@ export default function EduLayout({ children }) {
                 </div>
             </aside>
 
-            <div className="flex-1 md:pl-64 flex flex-col min-h-screen">
-                <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200/70 px-4 py-3 md:px-8 flex items-center justify-between">
+            {/* Right Content Area */}
+            <div className="flex-1 md:pl-[252px] flex flex-col min-h-screen">
+                {/* Clean Top Header Bar with Search + Bell + Avatar */}
+                <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/70 px-4 py-3 md:px-8 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2 md:hidden">
-                        <div className="h-8 w-8 rounded-lg bg-[#144D29] text-white font-bold flex items-center justify-center text-sm">
-                            E
+                        <div className="h-8 w-8 rounded-lg bg-[#0D381E] text-white flex items-center justify-center">
+                            <Leaf className="w-4 h-4 text-emerald-300" />
                         </div>
-                        <span className="font-semibold">YOTA EDU</span>
+                        <span className="font-bold text-[#0D381E]">YOTA EDU</span>
                     </div>
-                    <p className="hidden md:block text-sm text-slate-500">
-                        Belajar lebih mudah. Materi lebih fleksibel. Kemajuan lebih terukur.
-                    </p>
-                    <div className="flex items-center gap-2">
+
+                    {/* Global Search Input */}
+                    <div className="hidden md:flex items-center flex-1 max-w-md relative">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => onSearchChange?.(e.target.value)}
+                            placeholder="Cari pembelajaran, materi, atau topik..."
+                            className="w-full rounded-xl bg-[#F4F6F3] border border-slate-200/80 pl-10 pr-12 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:bg-white focus:border-[#144D29] focus:outline-none transition"
+                        />
+                        <span className="absolute right-3 text-[11px] font-mono text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200">
+                            ⌘K
+                        </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
                         {user?.can_access_studio && (
-                            <Link href="/studio" className="md:hidden px-2.5 py-1 rounded-full bg-emerald-100 text-[#144D29] text-xs font-semibold">
+                            <Link
+                                href="/studio"
+                                className="md:hidden px-2.5 py-1 rounded-full bg-emerald-100 text-[#0D381E] text-xs font-semibold"
+                            >
                                 Studio
                             </Link>
                         )}
-                        {!user && demoAuthEnabled && (
-                            <button
-                                onClick={() => router.post('/auth/demo-login')}
-                                className="md:hidden px-3 py-1.5 rounded-full bg-[#144D29] text-white text-xs font-medium"
+
+                        <button
+                            type="button"
+                            aria-label="Notifikasi"
+                            className="relative p-2 rounded-full text-slate-600 hover:bg-[#F4F6F3] transition"
+                        >
+                            <Bell className="w-5 h-5" />
+                            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+                        </button>
+
+                        {user ? (
+                            <Link
+                                href="/profil"
+                                className="flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full hover:bg-[#F4F6F3] transition"
                             >
-                                Demo Masuk
-                            </button>
+                                <div className="h-8 w-8 rounded-full bg-[#144D29] text-white text-xs font-bold flex items-center justify-center">
+                                    {user.full_name?.slice(0, 2).toUpperCase()}
+                                </div>
+                                <span className="hidden sm:inline text-sm font-medium text-slate-700 max-w-[120px] truncate">
+                                    {user.full_name?.split(' ')[0]}
+                                </span>
+                            </Link>
+                        ) : (
+                            <a
+                                href="/auth/login"
+                                className="px-3.5 py-1.5 rounded-xl bg-[#144D29] text-white text-xs font-semibold hover:bg-[#0D381E] transition"
+                            >
+                                Masuk Google
+                            </a>
                         )}
                     </div>
                 </header>
 
-                <main className="flex-1 px-4 py-6 md:px-8 md:py-8 max-w-5xl w-full mx-auto">
+                <main className="flex-1 px-4 py-6 md:px-8 md:py-7 max-w-6xl w-full mx-auto">
                     {props.flash?.success && (
                         <div className="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-[#144D29] font-medium">
                             {props.flash.success}
@@ -150,16 +228,17 @@ export default function EduLayout({ children }) {
             <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 px-1 py-1.5">
                 {navItems.map((item) => {
                     const Icon = item.icon;
+                    const active = isActive(item.href);
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
                             className={`flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium ${
-                                isActive(item.href) ? 'text-[#144D29]' : 'text-slate-500'
+                                active ? 'text-[#144D29]' : 'text-slate-500'
                             }`}
                         >
                             <Icon className="w-5 h-5" />
-                            <span>{item.label}</span>
+                            <span className="truncate">{item.label.split(' ')[0]}</span>
                         </Link>
                     );
                 })}
