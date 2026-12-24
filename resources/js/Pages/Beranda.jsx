@@ -32,6 +32,113 @@ export default function Beranda({ continueLearning, mandatoryEnrollments = [], r
     const firstName = user?.full_name?.split(' ')[0] ?? 'Kawan YOTA';
     const mandatory = mandatoryEnrollments[0] ?? null;
 
+    // PUBLIC LANDING / CATALOG VIEW (Before Login)
+    if (!user) {
+        return (
+            <EduLayout>
+                <Head title="YOTA EDU — Learning Platform" />
+                <div className="space-y-10">
+                    <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0D381E] via-[#144D29] to-[#1D6B3B] text-white p-7 sm:p-11 shadow-md">
+                        <svg viewBox="0 0 320 260" className="pointer-events-none absolute -right-10 -bottom-10 w-72 h-64 text-white/10" fill="currentColor">
+                            <path d="M40 260 C45 170, 110 95, 210 55 C155 120, 140 185, 145 260 Z" />
+                            <path d="M140 260 C155 180, 215 130, 300 115 C240 165, 215 215, 220 260 Z" />
+                        </svg>
+                        <div className="relative z-10 max-w-2xl space-y-5">
+                            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-semibold">
+                                YOTA EDU · One Learning Space
+                            </span>
+                            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                                Belajar Lebih Mudah.<br />Dampak Lebih Nyata.
+                            </h1>
+                            <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-xl">
+                                Pusat pembelajaran resmi ekosistem YOTA untuk volunteer, anggota, fasilitator, dan masyarakat umum. Ikuti Short Course, Self Learning, Course, hingga Learning Class bersertifikat.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-3 pt-1">
+                                <a
+                                    href="/auth/login"
+                                    className="px-6 py-3 rounded-xl bg-white text-[#0D381E] text-sm font-bold hover:bg-emerald-50 transition shadow"
+                                >
+                                    Mulai Belajar dengan Google →
+                                </a>
+                                <Link
+                                    href="/jelajahi"
+                                    className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold transition"
+                                >
+                                    Jelajahi Katalog Kelas
+                                </Link>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {[
+                            { title: 'Short Course', desc: 'Pembelajaran singkat dan fokus satu kompetensi praktis.' },
+                            { title: 'Self Learning', desc: 'Belajar mandiri kapan saja sesuai ritme belajarmu.' },
+                            { title: 'Course', desc: 'Program terstruktur dengan evaluasi dan sertifikat resmi.' },
+                            { title: 'Learning Class', desc: 'Kelas interaktif didampingi fasilitator dan komunitas.' },
+                        ].map((m) => (
+                            <div key={m.title} className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-1.5">
+                                <h2 className="font-bold text-slate-900">{m.title}</h2>
+                                <p className="text-xs text-slate-600 leading-relaxed">{m.desc}</p>
+                            </div>
+                        ))}
+                    </section>
+
+                    <section className="space-y-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-xl font-bold text-slate-900">Program Pembelajaran Pilihan</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">Masuk dengan akun Google YOTA ID untuk mulai belajar &amp; menyimpan progres.</p>
+                            </div>
+                            <Link href="/jelajahi" className="inline-flex items-center gap-1 text-sm font-semibold text-[#144D29] hover:underline">
+                                Lihat semua <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {recommendations.map((item, idx) => {
+                                const b = badgeStyle(item.learning_type);
+                                return (
+                                    <Link
+                                        key={item.id}
+                                        href="/jelajahi"
+                                        className="group rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between"
+                                    >
+                                        <div>
+                                            <div className="relative h-36 overflow-hidden bg-emerald-950/10">
+                                                <img
+                                                    src={coverImages[idx % coverImages.length]}
+                                                    alt={item.title}
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                                />
+                                                <span className={`absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-xs ${b.cls}`}>
+                                                    {b.label}
+                                                </span>
+                                            </div>
+                                            <div className="p-4">
+                                                <h3 className="font-bold text-sm text-slate-900 line-clamp-2 leading-snug">{item.title}</h3>
+                                                <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
+                                                    <Clock className="w-3.5 h-3.5" />
+                                                    <span>{item.duration_minutes} menit · <span className="capitalize">{item.level}</span></span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="px-4 pb-4 flex items-center justify-between">
+                                            <span className={`text-sm font-bold ${item.price_idr > 0 ? 'text-slate-900' : 'text-[#144D29]'}`}>
+                                                {item.price_idr > 0 ? `Rp${Number(item.price_idr).toLocaleString('id-ID')}` : 'Gratis'}
+                                            </span>
+                                            <span className="text-xs font-semibold text-[#144D29]">Lihat →</span>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </section>
+                </div>
+            </EduLayout>
+        );
+    }
+
     return (
         <EduLayout>
             <Head title="Beranda" />

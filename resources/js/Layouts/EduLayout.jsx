@@ -31,6 +31,84 @@ export default function EduLayout({ children, searchQuery = '', onSearchChange =
 
     const isActive = (href) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href));
 
+    // PUBLIC / GUEST SHELL (No Internal Sidebar)
+    if (!user) {
+        return (
+            <div className="min-h-screen bg-[#F4F6F3] text-slate-900 flex flex-col font-sans">
+                <header className="sticky top-0 z-30 bg-[#0D381E] text-white border-b border-white/10 shadow-sm">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+                            <img
+                                src="/logo.png"
+                                alt="Yota Adiwidya Center"
+                                className="h-8 sm:h-9 w-auto max-w-[115px] object-contain brightness-0 invert"
+                            />
+                            <span className="h-6 w-px bg-white/25" />
+                            <div>
+                                <p className="font-extrabold tracking-wider text-sm sm:text-base leading-none text-white">EDU</p>
+                                <p className="text-[10px] text-emerald-200/85 mt-0.5">Learning Platform</p>
+                            </div>
+                        </Link>
+
+                        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-emerald-100/85">
+                            <Link href="/" className={isActive('/') ? 'text-white font-semibold' : 'hover:text-white transition'}>
+                                Beranda
+                            </Link>
+                            <Link href="/jelajahi" className={isActive('/jelajahi') ? 'text-white font-semibold' : 'hover:text-white transition'}>
+                                Katalog Kelas
+                            </Link>
+                            <a href="https://hub.siyota.org" className="hover:text-white transition">YOTA Hub</a>
+                            <a href="https://siyota.org" className="hover:text-white transition">siyota.org</a>
+                        </nav>
+
+                        <div className="flex items-center gap-2">
+                            {demoAuthEnabled && (
+                                <button
+                                    onClick={() => router.post('/auth/demo-login')}
+                                    className="hidden sm:inline-flex px-3 py-2 rounded-xl border border-white/20 text-emerald-100 text-xs font-semibold hover:bg-white/10 transition"
+                                >
+                                    Demo Lokal
+                                </button>
+                            )}
+                            <a
+                                href="/auth/login"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-[#0D381E] text-xs sm:text-sm font-bold hover:bg-emerald-50 transition shadow-sm"
+                            >
+                                <LogIn className="w-4 h-4" />
+                                <span>Masuk dengan Google</span>
+                            </a>
+                        </div>
+                    </div>
+                </header>
+
+                <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 max-w-6xl w-full mx-auto">
+                    {props.flash?.success && (
+                        <div className="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-[#144D29] font-medium">
+                            {props.flash.success}
+                        </div>
+                    )}
+                    {props.flash?.error && (
+                        <div className="mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 font-medium">
+                            {props.flash.error}
+                        </div>
+                    )}
+                    {children}
+                </main>
+
+                <footer className="border-t border-slate-200 bg-white mt-10">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                        <p>© {new Date().getFullYear()} Yayasan Yota Wujudkan Asa — YOTA EDU Learning Platform</p>
+                        <div className="flex items-center gap-4">
+                            <a href="https://siyota.org" className="hover:text-[#144D29]">siyota.org</a>
+                            <a href="https://hub.siyota.org" className="hover:text-[#144D29]">hub.siyota.org</a>
+                            <a href="https://os.siyota.org" className="hover:text-[#144D29]">os.siyota.org</a>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen bg-[#F4F6F3] text-slate-900 pb-20 md:pb-0 md:flex font-sans">
             {/* Deep Forest Green Sidebar with Botanical Silhouette */}
