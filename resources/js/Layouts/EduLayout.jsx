@@ -46,14 +46,17 @@ export default function EduLayout({ children, searchQuery = '', onSearchChange =
                     <path d="M10 190 C30 145, 70 115, 105 110 C70 140, 50 170, 42 215 Z" opacity="0.6" />
                 </svg>
 
-                {/* Brand */}
-                <div className="relative z-10 px-6 pt-6 pb-5 flex items-center gap-2.5">
-                    <div className="h-9 w-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
-                        <Leaf className="w-5 h-5 text-emerald-300" />
-                    </div>
-                    <div>
-                        <p className="font-bold tracking-wide text-base leading-none">YOTA EDU</p>
-                        <p className="text-[11px] text-emerald-200/80 mt-0.5">Learning Platform</p>
+                {/* Brand — Official White Yota Adiwidya Center Logo + EDU + Tagline */}
+                <div className="relative z-10 px-5 pt-6 pb-5 flex items-center gap-2.5 border-b border-white/10">
+                    <img
+                        src="/logo.png"
+                        alt="Yota Adiwidya Center"
+                        className="h-9 w-auto max-w-[110px] object-contain brightness-0 invert shrink-0"
+                    />
+                    <div className="h-7 w-px bg-white/25 shrink-0" />
+                    <div className="min-w-0">
+                        <p className="font-extrabold tracking-wider text-base leading-none text-white">EDU</p>
+                        <p className="text-[10px] text-emerald-200/85 mt-0.5 truncate">Learning Platform</p>
                     </div>
                 </div>
 
@@ -146,10 +149,12 @@ export default function EduLayout({ children, searchQuery = '', onSearchChange =
                 {/* Clean Top Header Bar with Search + Bell + Avatar */}
                 <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/70 px-4 py-3 md:px-8 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2 md:hidden">
-                        <div className="h-8 w-8 rounded-lg bg-[#0D381E] text-white flex items-center justify-center">
-                            <Leaf className="w-4 h-4 text-emerald-300" />
+                        <img src="/logo.png" alt="Yota Adiwidya Center" className="h-7 w-auto object-contain" />
+                        <span className="h-5 w-px bg-slate-300" />
+                        <div>
+                            <p className="font-extrabold text-xs text-[#0D381E] leading-none">EDU</p>
+                            <p className="text-[9px] text-slate-500">Learning Platform</p>
                         </div>
-                        <span className="font-bold text-[#0D381E]">YOTA EDU</span>
                     </div>
 
                     {/* Global Search Input */}
