@@ -57,8 +57,8 @@ export default function EduLayout({ children, searchQuery = '', onSearchChange =
                             <Link href="/jelajahi" className={isActive('/jelajahi') ? 'text-white font-semibold' : 'hover:text-white transition'}>
                                 Katalog Kelas
                             </Link>
-                            <a href="https://hub.siyota.org" className="hover:text-white transition">YOTA Hub</a>
-                            <a href="https://siyota.org" className="hover:text-white transition">siyota.org</a>
+                            <a href="https://hub.siyota.or.id" className="hover:text-white transition">YOTA Hub</a>
+                            <a href="https://siyota.or.id" className="hover:text-white transition">siyota.or.id</a>
                         </nav>
 
                         <div className="flex items-center gap-2">
@@ -99,9 +99,9 @@ export default function EduLayout({ children, searchQuery = '', onSearchChange =
                     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
                         <p>© {new Date().getFullYear()} Yayasan Yota Wujudkan Asa — YOTA EDU Learning Platform</p>
                         <div className="flex items-center gap-4">
-                            <a href="https://siyota.org" className="hover:text-[#144D29]">siyota.org</a>
-                            <a href="https://hub.siyota.org" className="hover:text-[#144D29]">hub.siyota.org</a>
-                            <a href="https://os.siyota.org" className="hover:text-[#144D29]">os.siyota.org</a>
+                            <a href="https://siyota.or.id" className="hover:text-[#144D29]">siyota.or.id</a>
+                            <a href="https://hub.siyota.or.id" className="hover:text-[#144D29]">hub.siyota.or.id</a>
+                            <a href="https://os.siyota.or.id" className="hover:text-[#144D29]">os.siyota.or.id</a>
                         </div>
                     </div>
                 </footer>
@@ -182,7 +182,7 @@ export default function EduLayout({ children, searchQuery = '', onSearchChange =
                 {/* Bottom YOTA Ecosystem Card */}
                 <div className="relative z-10 p-4 space-y-2.5">
                     <a
-                        href="https://hub.siyota.org"
+                        href="https://hub.siyota.or.id"
                         className="block rounded-2xl bg-[#134928]/90 hover:bg-[#195C33] border border-white/10 p-3.5 transition"
                     >
                         <p className="text-xs font-semibold text-white">YOTA Ecosystem</p>

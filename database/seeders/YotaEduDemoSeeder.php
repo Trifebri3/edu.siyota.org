@@ -22,7 +22,7 @@ class YotaEduDemoSeeder extends Seeder
             [
                 'yota_id' => 'YT-000124',
                 'full_name' => 'Raka Pratama',
-                'email' => 'raka@siyota.org',
+                'email' => 'raka@siyota.or.id',
                 'role' => 'admin_edu',
                 'account_status' => 'active',
             ]
@@ -40,7 +40,7 @@ class YotaEduDemoSeeder extends Seeder
 
         if ($c1->blocks()->count() === 0) {
             ContentBlock::create(['content_id' => $c1->id, 'block_type' => 'article', 'position' => 1, 'payload' => ['text' => 'Yayasan Yota Wujudkan Asa menghubungkan manusia, pendidikan, teknologi, dan pemberdayaan masyarakat.']]);
-            ContentBlock::create(['content_id' => $c1->id, 'block_type' => 'video', 'position' => 2, 'payload' => ['title' => 'Video Pengenalan YOTA (10 menit)', 'url' => 'https://edu.siyota.org/media/intro']]);
+            ContentBlock::create(['content_id' => $c1->id, 'block_type' => 'video', 'position' => 2, 'payload' => ['title' => 'Video Pengenalan YOTA (10 menit)', 'url' => 'https://edu.siyota.or.id/media/intro']]);
             ContentBlock::create(['content_id' => $c1->id, 'block_type' => 'reflection', 'position' => 3, 'payload' => ['prompt' => 'Pilar YOTA mana yang paling dekat dengan minat kontribusimu?']]);
         }
 
