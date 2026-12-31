@@ -198,8 +198,12 @@ export default function EduWorkspaceLayout({ workspace = 'learner', breadcrumb =
                     {user ? (
                         <div className="flex items-center justify-between gap-2 rounded-[12px] bg-[#f4f7f4] p-2.5">
                             <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e2f4e9] text-[12px] font-extrabold text-[#117b63]">
-                                    {initials}
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e2f4e9] text-[12px] font-extrabold text-[#117b63]">
+                                    {user.avatar_url ? (
+                                        <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
+                                    ) : (
+                                        initials
+                                    )}
                                 </div>
                                 <div className="min-w-0">
                                     <p className="truncate text-[12px] font-bold text-[#142d29]">{user.full_name}</p>
@@ -277,11 +281,15 @@ export default function EduWorkspaceLayout({ workspace = 'learner', breadcrumb =
                         </button>
                         <Link
                             href="/profil"
-                            className={`flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-extrabold ${
+                            className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-[12px] font-extrabold ${
                                 workspace === 'learner' ? 'bg-[#d8f68b] text-[#123f37]' : 'bg-[#e2f4e9] text-[#117b63]'
                             }`}
                         >
-                            {initials}
+                            {user?.avatar_url ? (
+                                <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
+                            ) : (
+                                initials
+                            )}
                         </Link>
                     </div>
                 </header>

@@ -12,7 +12,7 @@ class EduUser extends Authenticatable
     protected $table = 'edu_users';
 
     protected $fillable = [
-        'core_user_id', 'yota_id', 'full_name', 'email', 'role', 'account_status',
+        'core_user_id', 'yota_id', 'full_name', 'email', 'avatar_url', 'role', 'account_status',
     ];
 
     public function isSuperAdmin(): bool

@@ -1,12 +1,32 @@
-import React from 'react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import React, { useRef, useState } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import EduWorkspaceLayout from '@/Layouts/EduWorkspaceLayout';
 import { ButtonSecondary, ChipStatus, ResilienceBadge } from '@/Components/EduUI';
-import { Award } from 'lucide-react';
+import { Award, Camera } from 'lucide-react';
 
 export default function Profil({ xpTotal = 0, passedClassesCount = 0, certificates = [] }) {
     const { props } = usePage();
     const user = props.auth?.user || null;
+    const fileInputRef = useRef(null);
+    const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+    const handleAvatarChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        setUploadingAvatar(true);
+        router.post(
+            '/profil/avatar',
+            { avatar: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onFinish: () => {
+                    setUploadingAvatar(false);
+                    if (fileInputRef.current) fileInputRef.current.value = '';
+                },
+            }
+        );
+    };
 
     const initials = (user?.full_name || 'SY')
         .split(' ')
@@ -42,8 +62,34 @@ export default function Profil({ xpTotal = 0, passedClassesCount = 0, certificat
             <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
                 <div className="flex flex-col justify-between rounded-[20px] bg-[#123f37] p-6 text-white">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#d8f68b] text-[20px] font-extrabold text-[#123f37]">
-                            {initials}
+                        <div className="relative h-16 w-16 shrink-0">
+                            <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-[#d8f68b] text-[20px] font-extrabold text-[#123f37]">
+                                {user?.avatar_url ? (
+                                    <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
+                                ) : (
+                                    initials
+                                )}
+                            </div>
+                            {user && (
+                                <>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        onChange={handleAvatarChange}
+                                        className="hidden"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={uploadingAvatar}
+                                        onClick={() => fileInputRef.current?.click()}
+                                        title="Unggah / Ganti Foto Profil"
+                                        className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border border-[#dce6df] bg-white text-[#123f37] shadow-sm hover:bg-[#f4f7f4] disabled:opacity-60"
+                                    >
+                                        <Camera className="h-3.5 w-3.5" />
+                                    </button>
+                                </>
+                            )}
                         </div>
                         <div className="min-w-0">
                             <h2 className="truncate text-[22px] font-extrabold">{user?.full_name || 'Sobat YOTA'}</h2>

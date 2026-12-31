@@ -109,6 +109,9 @@ class KeycloakEduBffController extends Controller
                 'yota_id' => (string) ($coreData['yota_id'] ?? 'YT-PENDING'),
                 'full_name' => (string) ($coreData['full_name'] ?? $info['name'] ?? $info['email']),
                 'email' => (string) ($coreData['email'] ?? $info['email']),
+                'avatar_url' => ! empty($coreData['avatar_url'])
+                    ? (string) $coreData['avatar_url']
+                    : (! empty($info['picture']) ? (string) $info['picture'] : null),
                 'account_status' => (string) ($coreData['account_status'] ?? 'active'),
             ]
         );

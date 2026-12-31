@@ -18,6 +18,7 @@ Route::get('/jelajahi', [EduController::class, 'explore'])->name('edu.explore');
 Route::get('/pembelajaran-saya', [EduController::class, 'myLearning'])->name('edu.my-learning');
 Route::get('/agenda', [EduController::class, 'agenda'])->name('edu.agenda');
 Route::get('/profil', [EduController::class, 'profile'])->name('edu.profile');
+Route::post('/profil/avatar', [EduController::class, 'updateAvatar'])->middleware('auth')->name('edu.profile.avatar');
 
 // Enrollment & Progress
 Route::post('/pembelajaran/{product}/daftar', [EduController::class, 'enroll'])->name('edu.enroll');
