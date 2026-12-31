@@ -27,3 +27,9 @@ Route::post('/enrollment/{enrollment}/item/{item}/selesai', [EduController::clas
 Route::get('/studio', [StudioController::class, 'index'])->name('edu.studio');
 Route::post('/studio/konten', [StudioController::class, 'storeContent'])->name('edu.studio.content.store');
 Route::post('/studio/path/{path}/item', [StudioController::class, 'addPathItem'])->name('edu.studio.path.item.store');
+
+// Public Free Seminars & Live Classes API (consumed by YOTA HUB as gateway)
+Route::get('/api/public/free-seminars', [\App\Http\Controllers\PublicSeminarController::class, 'index'])->name('edu.api.free-seminars');
+Route::post('/api/public/free-seminars/enroll', [\App\Http\Controllers\PublicSeminarController::class, 'enroll'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('edu.api.free-seminars.enroll');
