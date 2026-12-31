@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 
+window.__YOTA_EDU_BUILD__ = '2027-01-01-v2';
+
 createInertiaApp({
     title: (title) => (title ? `${title} · YOTA EDU` : 'YOTA EDU'),
     resolve: (name) => {
