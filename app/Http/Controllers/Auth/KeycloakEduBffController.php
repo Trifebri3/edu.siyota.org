@@ -97,6 +97,7 @@ class KeycloakEduBffController extends Controller
                 'keycloak_sub' => (string) $info['sub'],
                 'full_name' => (string) ($info['name'] ?? $info['email']),
                 'email' => (string) $info['email'],
+                'avatar_url' => ! empty($info['picture']) ? (string) $info['picture'] : null,
                 'email_verified' => (bool) ($info['email_verified'] ?? false),
             ]);
 
