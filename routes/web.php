@@ -37,3 +37,28 @@ Route::post('/api/public/free-seminars/enroll', [\App\Http\Controllers\PublicSem
 // Workspace Role Switch & Disaster Resilience Readiness Gate API (consumed by YOTA OS)
 Route::post('/workspace/switch-role', [\App\Http\Controllers\WorkspaceController::class, 'switchRole'])->name('edu.workspace.switch');
 Route::get('/api/ecosystem/readiness/{coreUserId}', [\App\Http\Controllers\WorkspaceController::class, 'disasterReadiness'])->name('edu.api.readiness');
+
+// Phase 7 — Disaster Resilience Academy
+Route::get('/disaster-resilience', [EduController::class, 'disasterResilience'])->name('edu.disaster-resilience');
+Route::post('/disaster-resilience/forum', [EduController::class, 'storeForumPost'])->name('edu.disaster-resilience.forum');
+
+// Phase 3 & 4 — Class Manager Workspace
+Route::get('/manager', [\App\Http\Controllers\WorkspaceController::class, 'managerOverview'])->name('edu.manager.overview');
+Route::get('/manager/paths', [\App\Http\Controllers\WorkspaceController::class, 'managerPaths'])->name('edu.manager.paths');
+Route::post('/manager/paths', [\App\Http\Controllers\WorkspaceController::class, 'storeCareerPath'])->name('edu.manager.paths.store');
+Route::post('/manager/paths/attach-class', [\App\Http\Controllers\WorkspaceController::class, 'attachClassToTrack'])->name('edu.manager.paths.attach');
+Route::get('/manager/classes', [\App\Http\Controllers\WorkspaceController::class, 'managerClasses'])->name('edu.manager.classes');
+Route::post('/manager/classes', [\App\Http\Controllers\WorkspaceController::class, 'storeClass'])->name('edu.manager.classes.store');
+Route::post('/manager/classes/{eduClass}/clone-version', [\App\Http\Controllers\WorkspaceController::class, 'cloneClassVersion'])->name('edu.manager.classes.clone');
+Route::patch('/manager/classes/{eduClass}/publish', [\App\Http\Controllers\WorkspaceController::class, 'publishClass'])->name('edu.manager.classes.publish');
+
+// Phase 3 & 6 — Mentor Studio Workspace
+Route::get('/mentor', [\App\Http\Controllers\WorkspaceController::class, 'mentorDashboard'])->name('edu.mentor.dashboard');
+Route::get('/mentor/review', [\App\Http\Controllers\WorkspaceController::class, 'mentorReview'])->name('edu.mentor.review');
+Route::post('/mentor/review/{submission}/grade', [\App\Http\Controllers\WorkspaceController::class, 'gradeSubmission'])->name('edu.mentor.grade');
+
+// Phase 3 & 10 — Super Admin Workspace
+Route::get('/admin', [\App\Http\Controllers\WorkspaceController::class, 'adminCommandCenter'])->name('edu.admin.command');
+Route::get('/admin/governance', [\App\Http\Controllers\WorkspaceController::class, 'adminGovernance'])->name('edu.admin.governance');
+Route::patch('/admin/users/{eduUser}/role', [\App\Http\Controllers\WorkspaceController::class, 'updateUserRole'])->name('edu.admin.users.role');
+Route::patch('/admin/classes/{eduClass}/qa-approve', [\App\Http\Controllers\WorkspaceController::class, 'approveClassQa'])->name('edu.admin.classes.qa');

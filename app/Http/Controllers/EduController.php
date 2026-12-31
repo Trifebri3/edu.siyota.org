@@ -15,7 +15,7 @@ use Inertia\Response;
 
 class EduController extends Controller
 {
-    public function home(Request $request): Response
+    public function home(Request $request, \App\Services\SmartLearningService $smart): Response
     {
         $user = $request->user();
         $enrollments = $user
@@ -25,15 +25,36 @@ class EduController extends Controller
                 ->get()
             : collect();
 
+        $xpTotal = $user ? $smart->totalXp($user->core_user_id) : 0;
+        $goal = $user && \Illuminate\Support\Facades\Schema::hasTable('edu_learning_goals')
+            ? \Illuminate\Support\Facades\DB::table('edu_learning_goals')->where('core_user_id', $user->core_user_id)->first()
+            : null;
+
+        $chapters = $enrollments->take(4)->values()->map(function ($e, $idx) {
+            return [
+                'code' => 'CHAPTER 0'.($idx + 1),
+                'title' => $e->product?->title ?? 'Pembelajaran',
+                'status' => $e->status === 'completed' ? 'Selesai' : 'Lanjutkan',
+                'tone' => $e->status === 'completed' ? 'bg-[#e2f4e9]' : 'bg-[#e4f0ff]',
+                'textTone' => $e->status === 'completed' ? 'text-[#117b63]' : 'text-[#1d5bbf]',
+                'locked' => false,
+            ];
+        })->all();
+
         return Inertia::render('Beranda', [
-            'continueLearning' => $enrollments->firstWhere('status', 'in_progress') ?? $enrollments->first(),
-            'mandatoryEnrollments' => $enrollments->filter(fn (Enrollment $e) => $e->product?->access_mode === 'mandatory')->values(),
+            'xpTotal' => $xpTotal,
+            'streakDays' => $goal?->current_streak ?? 0,
+            'weeklyProgress' => (int) ($enrollments->avg('progress_percent') ?? 0),
+            'chapters' => $chapters,
             'recommendations' => LearningProduct::where('status', 'published')->limit(4)->get(),
         ]);
     }
 
-    public function explore(Request $request): Response
-    {
+    public function explore(
+        Request $request,
+        \App\Services\ActivityGatingService $gating,
+        \App\Services\SmartLearningService $smart,
+    ): Response {
         $user = $request->user();
         $enrolledProductIds = $user
             ? Enrollment::where('core_user_id', $user->core_user_id)->pluck('learning_product_id')->all()
@@ -48,9 +69,117 @@ class EduController extends Controller
                 'is_enrolled' => in_array($p->id, $enrolledProductIds, true),
             ]);
 
+        $careerPaths = \Illuminate\Support\Facades\Schema::hasTable('career_paths')
+            ? \App\Models\CareerPath::with('subPaths.tracks.classes')->get()->map(function ($cp) use ($user, $gating) {
+                $cpArr = $cp->toArray();
+                $cpArr['sub_paths'] = $cp->subPaths->map(function ($sp) use ($user, $gating) {
+                    $spArr = $sp->toArray();
+                    $spArr['tracks'] = $sp->tracks->map(function ($tr) use ($user, $gating) {
+                        $trArr = $tr->toArray();
+                        $trArr['classes'] = $tr->classes->map(function ($cls) use ($user, $tr, $gating) {
+                            $gateStatus = 'active';
+                            if ($user) {
+                                $passed = \App\Models\ClassEnrollment::where('core_user_id', $user->core_user_id)
+                                    ->where('edu_class_id', $cls->id)
+                                    ->where('status', 'passed')
+                                    ->exists();
+                                if ($passed) {
+                                    $gateStatus = 'passed';
+                                } elseif (! $gating->canAccessClass($user->core_user_id, $tr, $cls)['allowed']) {
+                                    $gateStatus = 'locked';
+                                }
+                            }
+                            return [...$cls->toArray(), 'gate_status' => $gateStatus];
+                        })->values();
+                        return $trArr;
+                    })->values();
+                    return $spArr;
+                })->values();
+                return $cpArr;
+            })
+            : collect();
+
         return Inertia::render('Jelajahi', [
             'products' => $products,
+            'careerPaths' => $careerPaths,
+            'smartRecommendations' => $user ? $smart->getSmartRecommendations($user->core_user_id) : [],
+            'xpTotal' => $user ? $smart->totalXp($user->core_user_id) : 0,
         ]);
+    }
+
+    public function disasterResilience(Request $request, \App\Services\EduEcosystemSyncService $syncService): Response
+    {
+        $user = $request->user();
+        $readiness = $user
+            ? $syncService->checkDisasterResilienceReadiness($user->core_user_id)
+            : ['ready' => false, 'required_count' => 0, 'passed_count' => 0, 'missing_class_ids' => []];
+
+        $resources = \Illuminate\Support\Facades\Schema::hasTable('academy_resources')
+            ? \Illuminate\Support\Facades\DB::table('academy_resources')
+                ->where('academy_slug', 'disaster-resilience')
+                ->where('status', 'published')
+                ->latest()
+                ->get()
+            : collect();
+
+        $forumPosts = \Illuminate\Support\Facades\Schema::hasTable('academy_forum_posts')
+            ? \Illuminate\Support\Facades\DB::table('academy_forum_posts')->latest()->limit(30)->get()
+            : collect();
+
+        $classes = \Illuminate\Support\Facades\Schema::hasTable('edu_classes')
+            ? \App\Models\EduClass::where('status', 'published')->limit(10)->get()->map(function ($c) use ($user) {
+                $passed = $user
+                    ? \App\Models\ClassEnrollment::where('core_user_id', $user->core_user_id)
+                        ->where('edu_class_id', $c->id)
+                        ->where('status', 'passed')
+                        ->exists()
+                    : false;
+                return ['id' => $c->id, 'title' => $c->title, 'passed' => $passed];
+            })
+            : collect();
+
+        return Inertia::render('DisasterResilience', [
+            'readiness' => $readiness,
+            'resources' => $resources,
+            'forumPosts' => $forumPosts,
+            'classes' => $classes,
+        ]);
+    }
+
+    public function storeForumPost(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:190'],
+            'body' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $topicId = (string) Str::uuid();
+        \Illuminate\Support\Facades\DB::table('academy_resources')->insert([
+            'id' => $topicId,
+            'academy_slug' => 'disaster-resilience',
+            'resource_type' => 'forum_topic',
+            'title' => $validated['title'],
+            'slug' => Str::slug($validated['title']).'-'.Str::lower(Str::random(5)),
+            'status' => 'published',
+            'created_by' => $user->core_user_id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('academy_forum_posts')->insert([
+            'id' => (string) Str::uuid(),
+            'resource_id' => $topicId,
+            'core_user_id' => $user->core_user_id,
+            'author_name' => $user->full_name,
+            'body' => \App\Support\HtmlSanitizer::clean($validated['body']),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return back()->with('flash_success', 'Diskusi berhasil dipublikasikan.');
     }
 
     public function myLearning(Request $request): Response
