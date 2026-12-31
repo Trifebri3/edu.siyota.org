@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(fn () => route('edu.login'));
         $middleware->append(SecurityHeaders::class);
         $middleware->validateCsrfTokens(except: [
             'auth/backchannel-logout',
