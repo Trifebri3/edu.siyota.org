@@ -33,3 +33,7 @@ Route::get('/api/public/free-seminars', [\App\Http\Controllers\PublicSeminarCont
 Route::post('/api/public/free-seminars/enroll', [\App\Http\Controllers\PublicSeminarController::class, 'enroll'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('edu.api.free-seminars.enroll');
+
+// Workspace Role Switch & Disaster Resilience Readiness Gate API (consumed by YOTA OS)
+Route::post('/workspace/switch-role', [\App\Http\Controllers\WorkspaceController::class, 'switchRole'])->name('edu.workspace.switch');
+Route::get('/api/ecosystem/readiness/{coreUserId}', [\App\Http\Controllers\WorkspaceController::class, 'disasterReadiness'])->name('edu.api.readiness');

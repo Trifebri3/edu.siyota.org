@@ -203,4 +203,75 @@ class YotaEduV2CoreTest extends TestCase
         ClassEnrollment::create(['core_user_id' => $learnerId, 'edu_class_id' => $c1->id, 'status' => 'passed', 'final_score' => 90, 'passed_at' => now()]);
         $this->assertTrue($gating->canAccessClass($learnerId, $track, $c2)['allowed']);
     }
+
+    public function test_html_sanitizer_strips_xss_payloads(): void
+    {
+        $dirty = '<p>Materi aman</p><script>alert(1)</script><img src=x onerror="alert(2)"><a href="javascript:alert(3)">Klik</a>';
+        $clean = \App\Support\HtmlSanitizer::clean($dirty);
+
+        $this->assertStringContainsString('<p>Materi aman</p>', $clean);
+        $this->assertStringNotContainsString('<script>', $clean);
+        $this->assertStringNotContainsString('onerror', $clean);
+        $this->assertStringNotContainsString('javascript:', $clean);
+    }
+
+    public function test_smart_learning_xp_is_idempotent_and_recommends_remediation(): void
+    {
+        $learnerId = (string) Str::uuid();
+        $creatorId = (string) Str::uuid();
+        $cls = EduClass::create(['code' => 'REM-1', 'version' => 1, 'title' => 'Kelas Remedial', 'slug' => 'kelas-remedial', 'status' => 'published', 'created_by' => $creatorId]);
+        ClassEnrollment::create(['core_user_id' => $learnerId, 'edu_class_id' => $cls->id, 'status' => 'failed', 'final_score' => 45]);
+
+        $smart = app(\App\Services\SmartLearningService::class);
+        $this->assertTrue($smart->awardXp($learnerId, 'activity', 'act-1', 25));
+        $this->assertFalse($smart->awardXp($learnerId, 'activity', 'act-1', 25));
+        $this->assertSame(25, $smart->totalXp($learnerId));
+
+        $recs = $smart->getSmartRecommendations($learnerId);
+        $this->assertSame('remediation', $recs[0]['priority']);
+        $this->assertSame($cls->id, $recs[0]['id']);
+    }
+
+    public function test_disaster_resilience_readiness_gate_blocks_until_mandatory_classes_passed(): void
+    {
+        $creatorId = (string) Str::uuid();
+        $learnerId = (string) Str::uuid();
+
+        $path = CareerPath::create([
+            'title' => 'Disaster Resilience Mandatory',
+            'slug' => 'disaster-resilience-mandatory',
+            'pillar' => 'Disaster Resilience',
+            'is_mandatory' => true,
+            'created_by' => $creatorId,
+        ]);
+        $sub = SubPath::create(['career_path_id' => $path->id, 'title' => 'Dasar', 'slug' => 'dasar']);
+        $track = Track::create(['sub_path_id' => $sub->id, 'title' => 'Wajib', 'slug' => 'wajib']);
+        $cls = EduClass::create(['code' => 'DR-101', 'version' => 1, 'title' => 'Dasar Siaga', 'slug' => 'dasar-siaga', 'created_by' => $creatorId]);
+        $track->classes()->attach($cls->id, ['id' => (string) Str::uuid(), 'position' => 1, 'is_required' => true]);
+
+        $sync = app(\App\Services\EduEcosystemSyncService::class);
+        $before = $sync->checkDisasterResilienceReadiness($learnerId);
+        $this->assertFalse($before['ready']);
+        $this->assertSame(1, $before['required_count']);
+
+        ClassEnrollment::create(['core_user_id' => $learnerId, 'edu_class_id' => $cls->id, 'status' => 'passed', 'final_score' => 88, 'passed_at' => now()]);
+        $after = $sync->checkDisasterResilienceReadiness($learnerId);
+        $this->assertTrue($after['ready']);
+        $this->assertSame(1, $after['passed_count']);
+    }
+
+    public function test_learner_cannot_use_workspace_role_switch_to_escalate(): void
+    {
+        $learner = EduUser::create([
+            'core_user_id' => (string) Str::uuid(),
+            'yota_id' => 'YT-L01',
+            'full_name' => 'Learner Biasa',
+            'email' => 'learner@siyota.or.id',
+            'role' => 'learner',
+        ]);
+
+        $this->actingAs($learner)
+            ->post('/workspace/switch-role', ['view_role' => 'learner'])
+            ->assertStatus(403);
+    }
 }
