@@ -1,6 +1,31 @@
 @import "tailwindcss";
 
+:root {
+    --bg: #f4f7f4;
+    --white: #ffffff;
+    --forest: #123f37;
+    --primary: #117b63;
+    --mint: #e2f4e9;
+    --lime: #d8f68b;
+    --ink: #142d29;
+    --muted: #647972;
+    --line: #dce6df;
+}
+
 @theme {
-    --color-yota-green: #144D29;
-    --color-yota-surface: #F2F5F0;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-yota-bg: #f4f7f4;
+    --color-yota-forest: #123f37;
+    --color-yota-primary: #117b63;
+    --color-yota-mint: #e2f4e9;
+    --color-yota-lime: #d8f68b;
+    --color-yota-ink: #142d29;
+    --color-yota-muted: #647972;
+    --color-yota-line: #dce6df;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
 }

@@ -1,206 +1,183 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import EduLayout from '../Layouts/EduLayout';
-import { Award, Bookmark, Clock, LayoutGrid, List } from 'lucide-react';
+import EduWorkspaceLayout from '@/Layouts/EduWorkspaceLayout';
+import { ButtonPrimary, ChipStatus, EmptyState } from '@/Components/EduUI';
+import { BookOpen, Compass, Lock } from 'lucide-react';
 
-const coverImages = [
-    'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=75',
-    'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=75',
-    'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=75',
-    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=75',
-];
-
-const typeTabs = [
-    { key: 'all', label: 'Semua' },
-    { key: 'short_course', label: 'Short Course' },
-    { key: 'self_learning', label: 'Self Learning' },
-    { key: 'course', label: 'Course' },
-    { key: 'learning_class', label: 'Kelas' },
-];
-
-const badgeStyle = (type) => ({
-    short_course: { label: 'Short Course', cls: 'bg-sky-100 text-sky-900' },
-    course: { label: 'Course', cls: 'bg-amber-100 text-amber-900' },
-    self_learning: { label: 'Self Learning', cls: 'bg-emerald-100 text-emerald-900' },
-    learning_class: { label: 'Kelas', cls: 'bg-indigo-100 text-indigo-900' },
-}[type] ?? { label: type, cls: 'bg-slate-100 text-slate-800' });
-
-export default function Jelajahi({ products = [] }) {
+export default function Jelajahi({
+    products = [],
+    careerPaths = [],
+    smartRecommendations = [],
+    xpTotal = 0,
+}) {
     const { props } = usePage();
-    const user = props.auth?.user ?? null;
+    const user = props.auth?.user || null;
 
-    const [search, setSearch] = useState('');
-    const [typeFilter, setTypeFilter] = useState('all');
-    const [onlyFree, setOnlyFree] = useState(false);
-    const [levelFilter, setLevelFilter] = useState('all');
-    const [viewMode, setViewMode] = useState('grid');
-
-    const filtered = useMemo(() => {
-        return products.filter((p) => {
-            if (typeFilter !== 'all' && p.learning_type !== typeFilter) return false;
-            if (onlyFree && p.price_idr > 0) return false;
-            if (levelFilter !== 'all' && p.level !== levelFilter) return false;
-            if (search.trim() !== '') {
-                const q = search.toLowerCase();
-                if (!p.title.toLowerCase().includes(q) && !(p.description ?? '').toLowerCase().includes(q)) {
-                    return false;
-                }
-            }
-            return true;
-        });
-    }, [products, typeFilter, onlyFree, levelFilter, search]);
+    const enrollProduct = (productId) => {
+        router.post(`/pembelajaran/${productId}/daftar`, {}, { preserveScroll: true });
+    };
 
     return (
-        <EduLayout searchQuery={search} onSearchChange={setSearch}>
-            <Head title="Jelajahi Pembelajaran" />
-            <div className="space-y-5">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Jelajahi Pembelajaran</h1>
-                    <p className="text-sm text-slate-600 mt-1">
-                        Temukan short course, course, kelas, dan materi sesuai minatmu.
-                    </p>
-                </div>
+        <EduWorkspaceLayout workspace="learner" breadcrumb="Temukan jalanmu, bangun dampakmu.">
+            <Head title="Explore Worlds & Career Path · YOTA EDU 2.0" />
 
-                {/* Primary Pill Tabs */}
-                <div className="flex flex-wrap items-center gap-2">
-                    {typeTabs.map((tab) => (
-                        <button
-                            key={tab.key}
-                            onClick={() => setTypeFilter(tab.key)}
-                            className={`px-4 py-2 rounded-full text-xs font-semibold transition ${
-                                typeFilter === tab.key
-                                    ? 'bg-[#144D29] text-white shadow-xs'
-                                    : 'bg-white border border-slate-200 text-slate-700 hover:border-[#144D29]/40'
-                            }`}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
-
-                {/* Secondary Filters + Hanya Gratis Toggle + View Switcher */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <select
-                            value={levelFilter}
-                            onChange={(e) => setLevelFilter(e.target.value)}
-                            className="rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700"
-                        >
-                            <option value="all">Tingkat: Semua</option>
-                            <option value="beginner">Tingkat: Pemula</option>
-                            <option value="intermediate">Tingkat: Menengah</option>
-                            <option value="advanced">Tingkat: Lanjut</option>
-                        </select>
-
-                        <label className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={onlyFree}
-                                onChange={(e) => setOnlyFree(e.target.checked)}
-                                className="rounded text-[#144D29] focus:ring-[#144D29]"
-                            />
-                            Hanya Gratis
-                        </label>
-                    </div>
-
-                    <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1">
-                        <button
-                            onClick={() => setViewMode('grid')}
-                            className={`p-1.5 rounded-lg ${viewMode === 'grid' ? 'bg-[#144D29] text-white' : 'text-slate-500'}`}
-                        >
-                            <LayoutGrid className="w-4 h-4" />
-                        </button>
-                        <button
-                            onClick={() => setViewMode('list')}
-                            className={`p-1.5 rounded-lg ${viewMode === 'list' ? 'bg-[#144D29] text-white' : 'text-slate-500'}`}
-                        >
-                            <List className="w-4 h-4" />
-                        </button>
-                    </div>
-                </div>
-
-                {/* Course Cards */}
-                <div className={viewMode === 'grid' ? 'grid sm:grid-cols-2 lg:grid-cols-3 gap-5' : 'space-y-4'}>
-                    {filtered.map((product, idx) => {
-                        const b = badgeStyle(product.learning_type);
-                        return (
-                            <article
-                                key={product.id}
-                                className={`rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition flex ${
-                                    viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col justify-between'
-                                }`}
-                            >
-                                <div className={viewMode === 'list' ? 'sm:w-56 shrink-0 relative h-44 sm:h-auto' : 'relative h-40'}>
-                                    <img
-                                        src={coverImages[idx % coverImages.length]}
-                                        alt={product.title}
-                                        className="w-full h-full object-cover"
-                                    />
-                                    <span className={`absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${b.cls}`}>
-                                        {b.label}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        aria-label="Simpan"
-                                        className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 text-slate-700 flex items-center justify-center hover:text-[#144D29]"
-                                    >
-                                        <Bookmark className="w-4 h-4" />
-                                    </button>
-                                </div>
-
-                                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                                    <div className="space-y-1.5">
-                                        <h2 className="font-bold text-base text-slate-900 leading-snug">{product.title}</h2>
-                                        <p className="text-xs text-slate-600 line-clamp-2">{product.description}</p>
-                                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
-                                            <span className="inline-flex items-center gap-1">
-                                                <Clock className="w-3.5 h-3.5" /> {product.duration_minutes} menit
-                                            </span>
-                                            <span className="capitalize">{product.level}</span>
-                                            {product.has_certificate && (
-                                                <span className="inline-flex items-center gap-1 text-[#144D29] font-medium">
-                                                    <Award className="w-3.5 h-3.5" /> Sertifikat
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                                        <span className={`text-base font-bold ${product.price_idr > 0 ? 'text-slate-900' : 'text-[#144D29]'}`}>
-                                            {product.price_idr > 0 ? `Rp${Number(product.price_idr).toLocaleString('id-ID')}` : 'Gratis'}
-                                        </span>
-
-                                        {user ? (
-                                            product.is_enrolled ? (
-                                                <Link
-                                                    href="/pembelajaran-saya"
-                                                    className="px-4 py-2 rounded-xl bg-emerald-50 text-[#144D29] text-xs font-semibold"
-                                                >
-                                                    Lanjutkan →
-                                                </Link>
-                                            ) : (
-                                                <button
-                                                    onClick={() => router.post(`/pembelajaran/${product.id}/daftar`)}
-                                                    className="px-4 py-2 rounded-xl bg-[#144D29] text-white text-xs font-semibold hover:bg-[#0D381E] transition"
-                                                >
-                                                    Mulai / Daftar
-                                                </button>
-                                            )
-                                        ) : (
-                                            <a
-                                                href="/auth/login"
-                                                className="px-4 py-2 rounded-xl bg-[#144D29] text-white text-xs font-semibold"
-                                            >
-                                                Masuk Google
-                                            </a>
-                                        )}
-                                    </div>
-                                </div>
-                            </article>
-                        );
-                    })}
-                </div>
+            {/* Header */}
+            <div className="space-y-2">
+                <ChipStatus variant="mint">CAREER PATH</ChipStatus>
+                <h1 className="text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#142d29]">
+                    Temukan jalanmu, bangun dampakmu.
+                </h1>
+                <p className="text-[13px] font-medium text-[#647972]">
+                    Jalur pembelajaran modular: Career Path → Sub-path → Track → Class → Module → Activity.
+                </p>
             </div>
-        </EduLayout>
+
+            {/* Career Path Journey Map + Next Best Action + Skill Passport (Figma 22:2129) */}
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                <div className="space-y-4">
+                    {careerPaths.length === 0 ? (
+                        <EmptyState
+                            icon={Compass}
+                            title="Belum ada Career Path aktif"
+                            description="Class Manager dapat membuat Career Path dan menghubungkan kelas reusable melalui Career Path Builder."
+                        />
+                    ) : (
+                        careerPaths.map((cp) => (
+                            <div key={cp.id} className="rounded-[20px] border border-[#dce6df] bg-white p-6 space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h2 className="text-[20px] font-extrabold text-[#142d29]">{cp.title}</h2>
+                                        <p className="text-[12px] text-[#647972]">
+                                            {cp.sub_paths?.length || 0} sub-path · {cp.pillar}
+                                        </p>
+                                    </div>
+                                    <ChipStatus variant={cp.is_mandatory ? 'amber' : 'mint'}>
+                                        {cp.is_mandatory ? 'WAJIB' : 'JALUR PILIHAN'}
+                                    </ChipStatus>
+                                </div>
+
+                                <div className="space-y-2.5">
+                                    {(cp.sub_paths || []).map((sp) =>
+                                        (sp.tracks || []).map((tr) => (
+                                            <div key={tr.id} className="space-y-2 rounded-[14px] bg-[#f4f7f4] p-4">
+                                                <div className="flex items-center justify-between">
+                                                    <p className="text-[13px] font-extrabold text-[#142d29]">{tr.title}</p>
+                                                    <span className="text-[11px] font-semibold text-[#647972]">
+                                                        {(tr.classes || []).length} kelas
+                                                    </span>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    {(tr.classes || []).map((cls) => (
+                                                        <div
+                                                            key={cls.id}
+                                                            className="flex items-center justify-between gap-3 rounded-[12px] border border-[#dce6df] bg-white px-4 py-3"
+                                                        >
+                                                            <div className="min-w-0">
+                                                                <p className="truncate text-[13px] font-bold text-[#142d29]">{cls.title}</p>
+                                                                <p className="text-[11px] text-[#647972]">
+                                                                    {cls.code} · v{cls.version} · Passing grade {cls.passing_grade}%
+                                                                </p>
+                                                            </div>
+                                                            <ChipStatus
+                                                                variant={
+                                                                    cls.gate_status === 'passed'
+                                                                        ? 'mint'
+                                                                        : cls.gate_status === 'locked'
+                                                                        ? 'rose'
+                                                                        : 'sky'
+                                                                }
+                                                            >
+                                                                {cls.gate_status === 'locked' ? (
+                                                                    <span className="inline-flex items-center gap-1">
+                                                                        <Lock className="h-3 w-3" /> TERKUNCI
+                                                                    </span>
+                                                                ) : cls.gate_status === 'passed' ? (
+                                                                    'LULUS'
+                                                                ) : (
+                                                                    'LANJUTKAN'
+                                                                )}
+                                                            </ChipStatus>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+
+                                <ButtonPrimary href="/pembelajaran-saya">Buka kelas aktif</ButtonPrimary>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Right Rail: Next Best Action & Skill Passport */}
+                <div className="space-y-5">
+                    <div className="rounded-[20px] border border-[#dce6df] bg-white p-5 space-y-3">
+                        <h3 className="text-[16px] font-extrabold text-[#142d29]">Next best action</h3>
+                        <p className="text-[12px] text-[#647972]">Saran adaptif berdasarkan progres dan hasil evaluasi.</p>
+                        <ChipStatus variant="lime">+120 XP</ChipStatus>
+                        {smartRecommendations.length > 0 ? (
+                            <div className="space-y-2 pt-1">
+                                <p className="text-[15px] font-extrabold text-[#142d29]">{smartRecommendations[0].title}</p>
+                                <p className="text-[12px] text-[#647972]">{smartRecommendations[0].reason}</p>
+                            </div>
+                        ) : (
+                            <p className="text-[14px] font-bold text-[#142d29]">Selesaikan misi pemetaan risiko hari ini.</p>
+                        )}
+                        <ButtonPrimary href="/pembelajaran-saya" className="w-full">Lanjutkan misi</ButtonPrimary>
+                    </div>
+
+                    <div className="rounded-[20px] border border-[#dce6df] bg-white p-5 space-y-3">
+                        <h3 className="text-[16px] font-extrabold text-[#142d29]">Skill Passport</h3>
+                        <p className="text-[12px] text-[#647972]">Badge, sertifikat, dan portofolio tersinkron ke YOTA HUB.</p>
+                        <ChipStatus variant="amber">Resilience Explorer</ChipStatus>
+                        <p className="text-[12px] font-bold text-[#117b63]">{xpTotal} XP terkumpul</p>
+                        <Link
+                            href="/profil"
+                            className="inline-flex h-[40px] w-full items-center justify-center rounded-[12px] border border-[#dce6df] text-[13px] font-bold text-[#117b63] hover:border-[#117b63]"
+                        >
+                            Lihat Skill Passport
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* Katalog Kelas & Seminar Publik */}
+            <section className="space-y-3 pt-4 border-t border-[#dce6df]">
+                <h2 className="text-[18px] font-extrabold text-[#142d29]">Katalog Kelas & Seminar YOTA EDU</h2>
+                {products.length === 0 ? (
+                    <EmptyState
+                        icon={BookOpen}
+                        title="Belum ada produk pembelajaran dipublikasikan"
+                        description="Kelas, short course, dan seminar gratis yang diterbitkan Class Manager akan tampil di sini."
+                    />
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {products.map((p) => (
+                            <div key={p.id} className="flex flex-col justify-between rounded-[18px] border border-[#dce6df] bg-white p-5">
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <ChipStatus variant="mint">{p.learning_type}</ChipStatus>
+                                        <span className="text-[11px] font-semibold text-[#647972]">{p.duration_minutes} menit</span>
+                                    </div>
+                                    <h3 className="text-[16px] font-extrabold text-[#142d29]">{p.title}</h3>
+                                    <p className="text-[12px] text-[#647972] line-clamp-2">{p.description}</p>
+                                </div>
+                                <div className="mt-4 pt-3 border-t border-[#dce6df]">
+                                    {p.is_enrolled ? (
+                                        <ButtonPrimary href="/pembelajaran-saya" className="w-full">Buka Pembelajaran</ButtonPrimary>
+                                    ) : user ? (
+                                        <ButtonPrimary onClick={() => enrollProduct(p.id)} className="w-full">Daftar Kelas</ButtonPrimary>
+                                    ) : (
+                                        <ButtonPrimary href="/auth/login" className="w-full">Masuk untuk Daftar</ButtonPrimary>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </section>
+        </EduWorkspaceLayout>
     );
 }
