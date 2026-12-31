@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import EduWorkspaceLayout from '@/Layouts/EduWorkspaceLayout';
 import { ButtonPrimary, ChipStatus, EmptyState } from '@/Components/EduUI';
 import { Copy, FolderKanban, Plus } from 'lucide-react';
@@ -151,6 +151,12 @@ export default function ClassLibrary({ classes = [] }) {
                                     </p>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 border-t border-[#eef2f0] pt-3">
+                                    <Link
+                                        href={`/manager/classes/${cls.id}/edit`}
+                                        className="rounded-[10px] border border-[#117b63] px-3 py-1.5 text-[12px] font-bold text-[#117b63] hover:bg-[#e2f4e9]"
+                                    >
+                                        Kelola Modul & Bobot
+                                    </Link>
                                     {cls.status !== 'published' && (
                                         <button
                                             type="button"

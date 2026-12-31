@@ -22,6 +22,8 @@ Route::get('/profil', [EduController::class, 'profile'])->name('edu.profile');
 // Enrollment & Progress
 Route::post('/pembelajaran/{product}/daftar', [EduController::class, 'enroll'])->name('edu.enroll');
 Route::post('/enrollment/{enrollment}/item/{item}/selesai', [EduController::class, 'completeItem'])->name('edu.item.complete');
+Route::post('/pembelajaran/activity/{activity}/selesai', [EduController::class, 'completeActivity'])->name('edu.activity.complete');
+Route::post('/pembelajaran/assessment/{assessment}/submit', [EduController::class, 'submitAssessment'])->name('edu.assessment.submit');
 
 // Admin Edu: Content Studio & Learning Path Builder
 Route::get('/studio', [StudioController::class, 'index'])->name('edu.studio');
@@ -51,6 +53,10 @@ Route::get('/manager/classes', [\App\Http\Controllers\WorkspaceController::class
 Route::post('/manager/classes', [\App\Http\Controllers\WorkspaceController::class, 'storeClass'])->name('edu.manager.classes.store');
 Route::post('/manager/classes/{eduClass}/clone-version', [\App\Http\Controllers\WorkspaceController::class, 'cloneClassVersion'])->name('edu.manager.classes.clone');
 Route::patch('/manager/classes/{eduClass}/publish', [\App\Http\Controllers\WorkspaceController::class, 'publishClass'])->name('edu.manager.classes.publish');
+Route::get('/manager/classes/{eduClass}/edit', [\App\Http\Controllers\WorkspaceController::class, 'editClass'])->name('edu.manager.classes.edit');
+Route::post('/manager/classes/{eduClass}/modules', [\App\Http\Controllers\WorkspaceController::class, 'storeModule'])->name('edu.manager.modules.store');
+Route::post('/manager/modules/{module}/activities', [\App\Http\Controllers\WorkspaceController::class, 'storeActivity'])->name('edu.manager.activities.store');
+Route::post('/manager/classes/{eduClass}/assessments', [\App\Http\Controllers\WorkspaceController::class, 'storeAssessment'])->name('edu.manager.assessments.store');
 
 // Phase 3 & 6 — Mentor Studio Workspace
 Route::get('/mentor', [\App\Http\Controllers\WorkspaceController::class, 'mentorDashboard'])->name('edu.mentor.dashboard');

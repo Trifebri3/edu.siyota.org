@@ -192,9 +192,129 @@ class EduController extends Controller
                 ->get()
             : collect();
 
+        $completions = $user && \Illuminate\Support\Facades\Schema::hasTable('activity_completions')
+            ? \App\Models\ActivityCompletion::where('core_user_id', $user->core_user_id)->get()->keyBy('learning_activity_id')
+            : collect();
+
+        $modularClasses = \Illuminate\Support\Facades\Schema::hasTable('edu_classes')
+            ? \App\Models\EduClass::with(['modules.activities', 'assessments'])
+                ->where('status', 'published')
+                ->latest()
+                ->get()
+                ->map(function ($cls) use ($user, $completions) {
+                    $enroll = $user
+                        ? \App\Models\ClassEnrollment::where('core_user_id', $user->core_user_id)
+                            ->where('edu_class_id', $cls->id)
+                            ->first()
+                        : null;
+
+                    $arr = $cls->toArray();
+                    $arr['my_enrollment'] = $enroll;
+                    $arr['modules'] = $cls->modules->map(function ($mod) use ($completions) {
+                        $mArr = $mod->toArray();
+                        $mArr['activities'] = $mod->activities->map(function ($act) use ($completions) {
+                            $comp = $completions->get($act->id);
+                            return [
+                                ...$act->toArray(),
+                                'my_status' => $comp?->status ?? 'not_started',
+                                'watch_percent' => $comp?->watch_percent ?? 0,
+                            ];
+                        })->values();
+                        return $mArr;
+                    })->values();
+
+                    return $arr;
+                })
+            : collect();
+
         return Inertia::render('PembelajaranSaya', [
             'enrollments' => $enrollments,
+            'modularClasses' => $modularClasses,
         ]);
+    }
+
+    public function completeActivity(
+        Request $request,
+        \App\Models\LearningActivity $activity,
+        \App\Services\ActivityGatingService $gating,
+        \App\Services\SmartLearningService $smart,
+    ): RedirectResponse {
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
+        $gate = $gating->canAccessActivity($user->core_user_id, $activity);
+        if (! $gate['allowed']) {
+            return back()->with('flash_error', $gate['reason'] ?? 'Aktivitas masih terkunci.');
+        }
+
+        \App\Models\ActivityCompletion::updateOrCreate(
+            [
+                'core_user_id' => $user->core_user_id,
+                'learning_activity_id' => $activity->id,
+            ],
+            [
+                'status' => 'completed',
+                'watch_percent' => (int) $request->input('watch_percent', 100),
+                'listen_percent' => (int) $request->input('listen_percent', 100),
+                'reading_confirmed' => true,
+                'xp_awarded' => $activity->xp_reward ?? 15,
+                'completed_at' => now(),
+            ]
+        );
+
+        $smart->awardXp($user->core_user_id, 'activity', $activity->id, $activity->xp_reward ?? 15);
+
+        $eduClass = $activity->module?->eduClass;
+        if ($eduClass) {
+            $gating->evaluateClassCompletion($user->core_user_id, $eduClass);
+        }
+
+        return back()->with('flash_success', "Aktivitas '{$activity->title}' selesai (+{$activity->xp_reward} XP).");
+    }
+
+    public function submitAssessment(
+        Request $request,
+        \App\Models\ClassAssessment $assessment,
+        \App\Services\ActivityGatingService $gating,
+        \App\Services\EduEcosystemSyncService $sync,
+    ): RedirectResponse {
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
+        $validated = $request->validate([
+            'score' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'answers' => ['nullable', 'array'],
+            'submission_file_url' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $attempt = \App\Models\AssessmentSubmission::where('class_assessment_id', $assessment->id)
+            ->where('core_user_id', $user->core_user_id)
+            ->count() + 1;
+
+        $isAuto = $assessment->grading_mode === 'auto';
+        $score = $isAuto ? (float) ($validated['score'] ?? 85) : null;
+
+        \App\Models\AssessmentSubmission::create([
+            'class_assessment_id' => $assessment->id,
+            'core_user_id' => $user->core_user_id,
+            'attempt_number' => $attempt,
+            'answers' => $validated['answers'] ?? [],
+            'submission_file_url' => $validated['submission_file_url'] ?? null,
+            'score' => $score,
+            'status' => $isAuto ? 'auto_graded' : 'submitted',
+            'graded_at' => $isAuto ? now() : null,
+        ]);
+
+        $eduClass = $assessment->eduClass;
+        if ($eduClass) {
+            $result = $gating->evaluateClassCompletion($user->core_user_id, $eduClass);
+            if ($result['passed']) {
+                $sync->syncClassPassedToHub($user->core_user_id, $eduClass, $result['final_score']);
+                return back()->with('flash_success', "Selamat! Anda lulus kelas {$eduClass->title} dengan skor {$result['final_score']}/100.");
+            }
+        }
+
+        return back()->with('flash_success', 'Submisi assessment berhasil dikirim.');
     }
 
     public function agenda(): Response
@@ -207,11 +327,17 @@ class EduController extends Controller
         ]);
     }
 
-    public function profile(Request $request): Response
+    public function profile(Request $request, \App\Services\SmartLearningService $smart): Response
     {
         $user = $request->user();
+        $xpTotal = $user ? $smart->totalXp($user->core_user_id) : 0;
+        $passedCount = ($user && \Illuminate\Support\Facades\Schema::hasTable('class_enrollments'))
+            ? \App\Models\ClassEnrollment::where('core_user_id', $user->core_user_id)->where('status', 'passed')->count()
+            : 0;
 
         return Inertia::render('Profil', [
+            'xpTotal' => $xpTotal,
+            'passedClassesCount' => $passedCount,
             'certificates' => $user
                 ? Certificate::where('core_user_id', $user->core_user_id)->latest('issued_at')->get()
                 : [],

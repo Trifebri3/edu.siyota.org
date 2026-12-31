@@ -228,6 +228,96 @@ class WorkspaceController extends Controller
         return back()->with('flash_success', "Kelas '{$eduClass->title}' berhasil dipublikasikan.");
     }
 
+    public function editClass(Request $request, EduClass $eduClass, AssessmentEngineService $engine): Response
+    {
+        $user = $request->user();
+        abort_unless($user && $user->isClassManager(), 403);
+
+        $eduClass->load(['modules.activities', 'assessments']);
+
+        return Inertia::render('Manager/ClassEditor', [
+            'eduClass' => $eduClass,
+            'weightsValid' => $engine->validateClassWeights($eduClass),
+            'totalWeight' => (int) $eduClass->assessments->sum('weight_percent'),
+        ]);
+    }
+
+    public function storeModule(Request $request, EduClass $eduClass): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user && $user->isClassManager(), 403);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:190'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        \App\Models\ClassModule::create([
+            'edu_class_id' => $eduClass->id,
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'position' => $eduClass->modules()->count() + 1,
+        ]);
+
+        return back()->with('flash_success', 'Modul berhasil ditambahkan ke kelas.');
+    }
+
+    public function storeActivity(Request $request, \App\Models\ClassModule $module): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user && $user->isClassManager(), 403);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:190'],
+            'activity_type' => ['required', 'in:rich_text,image,ppt,pdf,downloadable,video,audio,podcast,external_embed,quiz,assignment,file_submission,reflection,discussion,live_session,final_assessment'],
+            'is_required' => ['boolean'],
+            'estimated_minutes' => ['integer', 'min:1', 'max:600'],
+            'xp_reward' => ['integer', 'min:0', 'max:500'],
+            'content_html' => ['nullable', 'string', 'max:10000'],
+            'media_url' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        \App\Models\LearningActivity::create([
+            'module_id' => $module->id,
+            'title' => $validated['title'],
+            'activity_type' => $validated['activity_type'],
+            'position' => $module->activities()->count() + 1,
+            'is_required' => (bool) ($validated['is_required'] ?? true),
+            'estimated_minutes' => $validated['estimated_minutes'] ?? 15,
+            'xp_reward' => $validated['xp_reward'] ?? 20,
+            'status' => 'published',
+            'payload' => [
+                'content_html' => \App\Support\HtmlSanitizer::clean($validated['content_html'] ?? ''),
+                'media_url' => $validated['media_url'] ?? null,
+            ],
+        ]);
+
+        return back()->with('flash_success', 'Aktivitas pembelajaran berhasil ditambahkan.');
+    }
+
+    public function storeAssessment(Request $request, EduClass $eduClass): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user && $user->isClassManager(), 403);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:190'],
+            'assessment_type' => ['required', 'in:quiz,multiple_choice,multiple_answers,true_false,essay,case_study,file_submission,project,mentor_rubric,final_assessment'],
+            'grading_mode' => ['required', 'in:auto,manual,hybrid'],
+            'weight_percent' => ['required', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        \App\Models\ClassAssessment::create([
+            'edu_class_id' => $eduClass->id,
+            'title' => $validated['title'],
+            'assessment_type' => $validated['assessment_type'],
+            'grading_mode' => $validated['grading_mode'],
+            'weight_percent' => $validated['weight_percent'],
+        ]);
+
+        return back()->with('flash_success', 'Komponen assessment berhasil ditambahkan.');
+    }
+
     // ==================== MENTOR STUDIO ====================
     public function mentorDashboard(Request $request): Response
     {
