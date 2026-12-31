@@ -16,21 +16,25 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
 
         if ($user && empty($user->avatar_url) && ! empty($user->yota_id)) {
-            $syncedAvatar = Cache::remember("edu_avatar_sync:{$user->yota_id}", 300, function () use ($user): ?string {
+            $cacheKey = "edu_avatar_sync:{$user->yota_id}";
+            $syncedAvatar = Cache::get($cacheKey);
+
+            if (! is_string($syncedAvatar) || $syncedAvatar === '') {
                 try {
                     $hubBase = rtrim((string) config('yota.hub_url', 'https://hub.siyota.or.id'), '/');
                     $res = Http::timeout(2)->acceptJson()->get("{$hubBase}/api/public/avatar/".urlencode($user->yota_id));
                     if ($res->successful()) {
                         $url = $res->json('avatar_url');
-                        return is_string($url) && $url !== '' ? $url : null;
+                        if (is_string($url) && $url !== '') {
+                            $syncedAvatar = $url;
+                            Cache::put($cacheKey, $syncedAvatar, 300);
+                        }
                     }
                 } catch (\Throwable) {
                 }
+            }
 
-                return null;
-            });
-
-            if ($syncedAvatar) {
+            if (is_string($syncedAvatar) && $syncedAvatar !== '') {
                 $user->forceFill(['avatar_url' => $syncedAvatar])->save();
             }
         }
