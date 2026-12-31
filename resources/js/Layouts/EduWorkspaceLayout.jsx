@@ -115,8 +115,8 @@ export default function EduWorkspaceLayout({ workspace = 'learner', breadcrumb =
                 <div className="space-y-4 overflow-y-auto">
                     <div className="flex items-center justify-between px-1">
                         <Link href="/" className="block">
-                            <p className="text-[22px] font-extrabold leading-none tracking-tight text-[#123f37]">YOTA EDU</p>
-                            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#117b63]">ONE LEARNING SPACE</p>
+                            <img src="/images/yota-edu-logo.png" alt="YOTA Edu" className="h-8 w-auto object-contain" />
+                            <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#117b63]">ONE LEARNING SPACE</p>
                         </Link>
                         <button type="button" className="rounded-lg p-1.5 text-[#647972] md:hidden" onClick={() => setMobileOpen(false)}>
                             <X className="h-4 w-4" />

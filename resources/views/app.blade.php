@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123f37">
+    <link rel="icon" type="image/png" href="/images/yota-edu-icon.png">
+    <link rel="apple-touch-icon" href="/images/yota-edu-icon.png">
     <title inertia>YOTA EDU 2.0 — One Learning Space</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
