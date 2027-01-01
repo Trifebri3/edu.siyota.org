@@ -177,17 +177,32 @@ export default function EduWorkspaceLayout({ workspace = 'learner', breadcrumb =
                     )}
 
                     {/* Ecosystem Links */}
-                    <div className="space-y-1.5 border-t border-[#dce6df] pt-3 px-1">
+                    <div className="space-y-2 border-t border-[#dce6df] pt-3 px-1">
                         <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#647972]">YOTA ECOSYSTEM</p>
-                        <div className="flex items-center gap-2 text-[12px] font-bold text-[#117b63]">
-                            <a href="https://hub.siyota.or.id" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
-                                <span>HUB</span>
-                                <ExternalLink className="h-3 w-3" />
+                        <div className="grid grid-cols-2 gap-2">
+                            <a
+                                href="https://hub.siyota.or.id"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center justify-between rounded-[10px] border border-[#dce6df] bg-[#f4f7f4] px-2.5 py-2 text-[12px] font-bold text-[#142d29] transition hover:border-[#117b63] hover:bg-[#e2f4e9]"
+                            >
+                                <span className="inline-flex items-center gap-1.5">
+                                    <img src="/images/yota-hub-icon.png" alt="YOTA Hub" className="h-4 w-4 object-contain shrink-0" />
+                                    <span>HUB</span>
+                                </span>
+                                <ExternalLink className="h-3 w-3 text-[#647972]" />
                             </a>
-                            <span className="text-[#dce6df]">•</span>
-                            <a href="https://os.siyota.or.id" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
-                                <span>OS</span>
-                                <ExternalLink className="h-3 w-3" />
+                            <a
+                                href="https://os.siyota.or.id"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center justify-between rounded-[10px] border border-[#dce6df] bg-[#f4f7f4] px-2.5 py-2 text-[12px] font-bold text-[#142d29] transition hover:border-[#117b63] hover:bg-[#e2f4e9]"
+                            >
+                                <span className="inline-flex items-center gap-1.5">
+                                    <img src="/images/yota-os-icon.png" alt="YOTA OS" className="h-4 w-4 object-contain shrink-0" />
+                                    <span>OS</span>
+                                </span>
+                                <ExternalLink className="h-3 w-3 text-[#647972]" />
                             </a>
                         </div>
                     </div>
